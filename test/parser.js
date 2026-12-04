@@ -579,6 +579,57 @@ describe('Gradle build file parser', function() {
       });
     });
 
+    it('will skip if blocks and function definitions with braces in comments or strings', function() {
+      var dsl = stripIndent(`
+             myVar1 "a"
+             if (name == ')') {
+                // }
+                /* { */
+                println "}"
+                println '{'
+             }
+             def describe(String text) throws IOException {
+                // }
+                return "{" + text
+             }
+             myVar2 "c"
+             `);
+
+      var expected = {
+        myVar1: 'a',
+        myVar2: 'c'
+      };
+      return parser.parseText(dsl).then(function(parsedValue) {
+        assert.deepStrictEqual(parsedValue, expected);
+      });
+    });
+
+    it('will keep the blocks after an if block with a commented out brace', function() {
+      var dsl = stripIndent(`
+             android {
+                 if (project.hasProperty('ci')) {
+                     // }
+                 }
+                 productFlavors {
+                     staging { versionCode 33 }
+                     prod { versionCode 44 }
+                 }
+             }
+             `);
+
+      var expected = {
+        android: {
+          productFlavors: {
+            staging: { versionCode: '33' },
+            prod: { versionCode: '44' }
+          }
+        }
+      };
+      return parser.parseText(dsl).then(function(parsedValue) {
+        assert.deepStrictEqual(parsedValue, expected);
+      });
+    });
+
     it('will manage to parse closures that have brackets on another line', function() {
       var dsl = stripIndent(`
         android {

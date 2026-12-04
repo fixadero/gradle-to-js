@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.0.3
+
+### Fixes
+
+- A brace inside a comment or a string no longer ends an `if` block or a method early. A `// }` or `println "}"` inside `if (…) { … }` or `def a() { … }` used to end it there, so the rest of its body was read as part of the file and the blocks after it, like `productFlavors`, could go missing. A parenthesis inside a string in the `if`'s condition, like `if (name == ')')`, no longer ends the condition either
+
 ## 3.0.2
 
 ### Fixes
