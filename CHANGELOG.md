@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.0.3
+
+### Fixes
+
+- A /slashy/ string, Groovy's way of writing a regex like `~/[(]/` or `replaceAll(/['"]/, '')`, is read like any other string. A parenthesis or quote inside one used to make the rest of the line, or the rest of the file, look like part of a call or a string, so `android { … }` blocks after it could go missing. Both came with 3.0.1. A slash that divides, like in `total / 2`, still divides
+
 ## 3.0.2
 
 ### Fixes
