@@ -1335,12 +1335,42 @@ describe('Gradle build file parser', function() {
           namespace: 'computeNamespace("com.example",\n      flavor)',
           versionCode: '(major * 100 +\n      minor)'
         },
-        // A parenthesis in a /slashy/ regex or a string doesn't carry the value on to the next line
+        // A parenthesis in a /slashy/ string or a quoted one doesn't carry the value on to the next line
         match: 'text =~ /v\\(\\d+/',
         name: 'a(b',
         // One that's never closed stops at the end of its block
         broken: {value: 'foo(\n  key "1"'},
         after: 'value'
+      };
+      return parser.parseText(dsl).then(function(parsedValue) {
+        assert.deepStrictEqual(parsedValue, expected);
+      });
+    });
+
+    it('will read /slashy/ strings like other strings', function() {
+      var dsl = stripIndent(`
+        def pattern = ~/[(]/
+        def cleaned = id.replaceAll(/^(['"])(.*)\\1$/, '$2')
+        def twoDigits = ~/\\d{2}/
+        def half = total / 2 // rounded down
+        def ratio = (a + b) / count
+        android {
+          defaultConfig {
+            applicationId "com.example"
+            versionCode 27
+          }
+        }
+      `);
+
+      var expected = {
+        pattern: '~/[(]/',
+        cleaned: "id.replaceAll(/^(['\"])(.*)\\1$/, '$2')",
+        twoDigits: '~/\\d{2}/',
+        half: 'total / 2',
+        ratio: '(a + b) / count',
+        android: {
+          defaultConfig: {applicationId: 'com.example', versionCode: '27'}
+        }
       };
       return parser.parseText(dsl).then(function(parsedValue) {
         assert.deepStrictEqual(parsedValue, expected);
