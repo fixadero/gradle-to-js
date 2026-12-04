@@ -364,10 +364,13 @@ describe('Gradle build file parser', function() {
       var dsl = stripIndent(`
              def MyType myVar1 = new Var()
              myVar1.loadSomething(new Cake())
+             println("(")
+             myVar2 "b"
              `);
 
       var expected = {
-        myVar1: 'new Var()'
+        myVar1: 'new Var()',
+        myVar2: 'b'
       };
       return parser.parseText(dsl).then(function(parsedValue) {
         assert.deepStrictEqual(parsedValue, expected);
