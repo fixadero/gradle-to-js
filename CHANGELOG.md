@@ -5,6 +5,7 @@
 ### Fixes
 
 - A /slashy/ string, Groovy's way of writing a regex like `~/[(]/` or `replaceAll(/['"]/, '')`, is read like any other string. A parenthesis or quote inside one used to make the rest of the line, or the rest of the file, look like part of a call or a string, so `android { … }` blocks after it could go missing. Both came with 3.0.1. A slash that divides, like in `total / 2`, still divides
+- A brace inside a comment or a string no longer ends an `if` block or a method early. A `// }` or `println "}"` inside `if (…) { … }` or `def a() { … }` used to end it there, so the rest of its body was read as part of the file and the blocks after it, like `productFlavors`, could go missing. The same goes for a parenthesis inside a string or comment in the `if`'s condition, like `if (name == ')')`, or in a call on a line of its own, like `println("(")`, which used to swallow the next line
 
 ## 3.0.2
 
