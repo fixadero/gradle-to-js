@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.0.4
+
+### Fixes
+
+- A closure whose parameters have a type or modifier, like `{ final String name -> name.toUpperCase() }` or `{ def v -> … }`, no longer swallows the next block. Its parameters were taken for a method, so the parser skipped ahead to the next `{ … }` it found and threw it away as the method's body, so an `android { … }` block after it could go missing. `final` did this from 3.0.2 on (thanks @gwdp for finding it in Vinyl Music Player's build file). The closure's body is now read like any other block
+- A declaration of several variables at once, like `def (major, minor) = [1, 2]`, no longer swallows the next block for the same reason. It's skipped, as it has no single name to go under
+
 ## 3.0.3
 
 ### Fixes
