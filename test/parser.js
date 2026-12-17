@@ -607,6 +607,47 @@ describe('Gradle build file parser', function() {
       });
     });
 
+    it('will read the body of a closure whose parameters have a type or modifier', function() {
+      var dsl = stripIndent(`
+             def normalize = { final String name -> name.toUpperCase() }
+             android {
+                 namespace 'com.example.app'
+             }
+             def lower = { def name -> name.toLowerCase() }
+             buildTypes {
+                 debug { applicationIdSuffix '.debug' }
+             }
+             licenses {
+                 generate {
+                     final Collection list -> list.collect {
+                         [it.name, it.description].join(';')
+                     }.join('\\n') }
+             }
+             productFlavors {
+                 fdroid { dimension 'default' }
+             }
+             `);
+
+      return parser.parseText(dsl).then(function(parsedValue) {
+        assert.deepStrictEqual(parsedValue.android, {namespace: 'com.example.app'});
+        assert.deepStrictEqual(parsedValue.buildTypes, {debug: {applicationIdSuffix: '.debug'}});
+        assert.deepStrictEqual(parsedValue.productFlavors, {fdroid: {dimension: 'default'}});
+      });
+    });
+
+    it('will keep the blocks after a declaration of several variables at once', function() {
+      var dsl = stripIndent(`
+             def (major, minor) = [1, 2]
+             android {
+                 compileSdk 34
+             }
+             `);
+
+      return parser.parseText(dsl).then(function(parsedValue) {
+        assert.deepStrictEqual(parsedValue, {android: {compileSdk: '34'}});
+      });
+    });
+
     it('will keep the blocks after an if block with a commented out brace', function() {
       var dsl = stripIndent(`
              android {
